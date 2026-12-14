@@ -1,0 +1,11 @@
+openai
+requests
+python-dotenv
+pydantic
+faster-whisper
+sounddevice
+scipy
+piper-tts
+openwakeword
+webrtcvad-wheels
+pyautogui
