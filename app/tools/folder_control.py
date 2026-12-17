@@ -106,11 +106,12 @@ class FolderControl:
         if search_location is None:
             search_paths = self._available_drive_paths()
         else:
-            search_location = search_location.lower().strip()
-            if search_location in self.folders:
-                search_paths = [self.folders[search_location]]
-            elif search_location in self.drives:
-                search_paths = [self.drives[search_location]]
+            search_location = search_location.strip()
+            location_key = search_location.casefold()
+            if location_key in self.folders:
+                search_paths = [self.folders[location_key]]
+            elif location_key in self.drives:
+                search_paths = [self.drives[location_key]]
             else:
                 location_path = Path(search_location).expanduser()
                 if not location_path.is_dir():
@@ -147,7 +148,24 @@ class FolderControl:
                     ):
                         matches.add(str(Path(root) / filename))
 
-        return sorted(matches, key=str.casefold)
+        def relevance(file_path):
+            filename = Path(file_path).name.casefold()
+            compact_filename = re.sub(r"[^a-z0-9]+", "", filename)
+            filename_stem = Path(filename).stem
+            search_stem = Path(search_term).stem
+
+            if filename == search_term or compact_filename == compact_term:
+                rank = 0
+            elif filename_stem == search_stem:
+                rank = 1
+            elif compact_filename.startswith(compact_term):
+                rank = 2
+            else:
+                rank = 3
+
+            return rank, filename, file_path.casefold()
+
+        return sorted(matches, key=relevance)
 
     @staticmethod
     def _available_drive_paths():

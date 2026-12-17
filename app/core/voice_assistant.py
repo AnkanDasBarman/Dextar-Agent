@@ -39,6 +39,7 @@ class VoiceAssistant:
     def listen(self):
         audio = self.vad.listen()
         if audio is None:
+            self.speech_to_text.unsupported_language = False
             return ""
 
         temp_path = None
@@ -84,6 +85,8 @@ class VoiceAssistant:
         prompt = (
             "You are Dexter, a desktop AI assistant. "
             f"The user asks: {user_message}. "
+            "Reply only in English, Bengali, or Hindi, using the user's language; "
+            "default to English if unclear. "
             "Analyze the screenshot carefully. "
             "Focus on the active application and its main content. "
             "Do not list every browser tab or repeated item. "
@@ -352,7 +355,13 @@ class VoiceAssistant:
                 self.wake_word.listen()
                 user_message = self.listen()
                 if not user_message:
-                    print("Dexter: I didn't catch that. Say 'Hey Dexter' to try again.")
+                    if self.speech_to_text.unsupported_language:
+                        print(
+                            "Dexter: I can understand English, Bengali, or Hindi. "
+                            "Please say that again in one of those languages."
+                        )
+                    else:
+                        print("Dexter: I didn't catch that. Say 'Hey Dexter' to try again.")
                     continue
 
                 print(f"\nYou (voice): {user_message}")
@@ -374,7 +383,10 @@ class VoiceAssistant:
                 if response is None:
                     response = self.ai.generate_response(user_message, mode)
                 print(f"\nDexter: {response}\n")
-                self.text_to_speech.speak(response)
+                self.text_to_speech.speak(
+                    response,
+                    language=self.speech_to_text.detected_language,
+                )
         except KeyboardInterrupt:
             print("\nDexter: Returning to text mode.\n")
         except sd.PortAudioError as error:

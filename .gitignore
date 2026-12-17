@@ -2,8 +2,25 @@
 __pycache__/
 *.pyc
 .env
-.env.example
 chroma_db/
 data/
 logs/
 screenshots/
+
+# Python testing
+.pytest_cache/
+
+# Temporary test recordings
+test_audio.wav
+
+# Temporary documents
+New Text Document.txt
+
+# Python testing
+.pytest_cache/
+
+# Temporary test recordings
+test_audio.wav
+
+# Temporary documents
+New Text Document.txt
