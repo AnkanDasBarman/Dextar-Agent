@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import sounddevice as sd
-from piper import PiperVoice
+from piper_tts import PiperVoice
 
 
 class TextToSpeech:

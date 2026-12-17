@@ -291,6 +291,21 @@ class VoiceAssistant:
                     changed = True
                     break
 
+        if message.startswith(("open folder ", "open the folder ")) or message.endswith(
+            (" folder", " directory")
+        ):
+            return None
+
+        for command in ("open ", "launch ", "start ", "run "):
+            if message.startswith(command):
+                target = message[len(command):].strip().removesuffix(" please")
+                if (
+                    target in self.folder_control.folders
+                    or target in self.folder_control.drives
+                ):
+                    return None
+                break
+
         if message.startswith(("i mean ", "i meant ")):
             prefix = "i mean " if message.startswith("i mean ") else "i meant "
             app_name = message[len(prefix):].strip()
