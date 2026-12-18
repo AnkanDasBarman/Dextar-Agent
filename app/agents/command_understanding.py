@@ -205,6 +205,7 @@ class CommandUnderstanding:
     def _classify_mouse(cls, message):
         actions = (
             ("double click ", "double_click"),
+            ("double-click ", "double_click"),
             ("right click ", "right_click"),
             ("right-click ", "right_click"),
             ("click ", "click"),

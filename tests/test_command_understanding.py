@@ -144,3 +144,11 @@ def test_cleans_keyboard_key_target(understanding):
     assert result.intent is Intent.KEYBOARD_ACTION
     assert result.target == "windows key"
     assert result.parameters == {"action": "press"}
+
+
+def test_understands_hyphenated_double_click(understanding):
+    result = understanding.classify("Double-click the first file")
+
+    assert result.intent is Intent.MOUSE_ACTION
+    assert result.target == "first file"
+    assert result.parameters == {"action": "double_click"}

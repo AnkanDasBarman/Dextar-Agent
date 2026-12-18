@@ -5,6 +5,7 @@ from pathlib import Path
 import sounddevice as sd
 from scipy.io import wavfile
 
+from app.agents.command_understanding import CommandUnderstanding
 from app.core.ai_router import AIRouter
 from app.core.speech_to_text import SpeechToText
 from app.core.text_to_speech import TextToSpeech
@@ -32,6 +33,7 @@ class VoiceAssistant:
         self.vision = VisionClient()
         self.computer = ApplicationControl()
         self.folder_control = FolderControl()
+        self.command_understanding = CommandUnderstanding()
         self.sample_rate = 16000
         self.microphone_device = microphone_device
         print("\nDexter Voice Assistant is ready!")
@@ -64,6 +66,13 @@ class VoiceAssistant:
         screen_commands = [
             "what is on my screen",
             "what's on my screen",
+            "what is on the screen",
+            "what's on the screen",
+            "what is the error shown on my screen",
+            "what is the error on my screen",
+            "what error is shown on my screen",
+            "what is displayed on my screen",
+            "explain the error on my screen",
             "can you tell me what is on my screen",
             "what can you see on my screen",
             "describe my screen",
@@ -361,6 +370,39 @@ class VoiceAssistant:
                 return self.computer.open_application(app_name)
         return None
 
+    def dispatch_command(self, user_message, mode="auto"):
+        """Classify a command and route it to the appropriate handler."""
+        result = self.command_understanding.classify(user_message)
+        intent = result.intent.value
+        target = result.target
+
+        response = None
+        if intent == "SCREEN_ANALYSIS":
+            response = self.handle_screen_command(user_message)
+        elif intent == "SEARCH_FILE":
+            command = f"search for {target}"
+            location = result.parameters.get("search_location")
+            if location:
+                command += f" in {location}"
+            response = self.handle_file_command(command)
+        elif intent == "OPEN_FILE":
+            response = self.handle_file_command(f"open file {target}")
+        elif intent == "OPEN_FOLDER":
+            response = self.handle_folder_command(f"open folder {target}")
+        elif intent == "OPEN_APPLICATION":
+            response = self.handle_application_command(f"open {target}")
+        elif intent == "APPLICATION_CORRECTION":
+            response = self.handle_application_command(f"i meant {target}")
+        elif intent in {"KEYBOARD_ACTION", "MOUSE_ACTION"}:
+            return (
+                f"I recognized your {intent.lower().replace('_', ' ')} "
+                "command, but that control is not connected yet."
+            )
+
+        if response is not None:
+            return response
+        return self.ai.generate_response(user_message, mode)
+
     def run(self, mode="auto"):
         print("Voice assistant active. Say 'Hey Dexter' to start speaking.")
         print("Try: 'What is on my screen?' or 'Explain the code on my screen.'")
@@ -388,15 +430,7 @@ class VoiceAssistant:
                     print("Dexter: Returning to text mode.\n")
                     return
 
-                response = self.handle_screen_command(user_message)
-                if response is None:
-                    response = self.handle_file_command(user_message)
-                if response is None:
-                    response = self.handle_folder_command(user_message)
-                if response is None:
-                    response = self.handle_application_command(user_message)
-                if response is None:
-                    response = self.ai.generate_response(user_message, mode)
+                response = self.dispatch_command(user_message, mode)
                 print(f"\nDexter: {response}\n")
                 self.text_to_speech.speak(
                     response,
